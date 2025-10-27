@@ -1,0 +1,1644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plants vs Zombies Online</title>
+    <link href="https://fonts.cdnfonts.com/css/astounder-round-bb" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: var(--game-font, 'Astounder Round BB', 'Burbank Big Condensed', sans-serif);
+            user-select: none;
+        }
+        
+        body {
+            background: #0a1a2a;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(circle at center, #1a3a5a 0%, #0a1a2a 100%);
+        }
+        
+        #game-container {
+            width: 1920px;
+            height: 1080px;
+            position: relative;
+            background: var(--bg-image, url('https://plantsvszombies.wiki.gg/images/World_Map_Background.png?ee1749'));
+            background-size: cover;
+            background-position: center;
+            border: 15px solid #2a4a6a;
+            border-radius: 20px;
+            box-shadow: 
+                0 0 60px rgba(0, 0, 0, 0.8),
+                inset 0 0 100px rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        
+        /* Title Section */
+        .title-container {
+            position: absolute;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 10;
+        }
+        
+        .title-image {
+            width: var(--title-width, 800px);
+            height: var(--title-height, 300px);
+            background: var(--title-image, url('https://static.wikia.nocookie.net/plantsvszombies/images/f/f9/Plants_vs._Zombies_Online.png/revision/latest?cb=20140719204000'));
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 20px rgba(0, 0, 0, 0.7));
+        }
+        
+        /* Main Menu */
+        .menu-container {
+            position: absolute;
+            top: 400px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: var(--menu-gap, 20px);
+            z-index: 10;
+        }
+        
+        .menu-item {
+            background: var(--menu-bg, linear-gradient(145deg, #0066cc, #004499));
+            border: var(--menu-border, 6px solid #003366);
+            border-radius: var(--menu-radius, 12px);
+            padding: var(--menu-padding, 20px 70px);
+            font-size: var(--menu-font-size, 38px);
+            font-weight: 700;
+            color: var(--menu-color, #ffffff);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            box-shadow: 
+                var(--menu-shadow, 6px 6px 0 rgba(0, 51, 102, 0.5)),
+                0 0 30px rgba(0, 102, 204, 0.4);
+            position: relative;
+            overflow: hidden;
+            min-width: 400px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+            font-family: var(--game-font, 'Astounder Round BB', sans-serif);
+        }
+        
+        .menu-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.5s;
+        }
+        
+        .menu-item:hover {
+            background: var(--menu-hover-bg, linear-gradient(145deg, #0077ee, #0055bb));
+            transform: translateY(-6px) scale(1.04);
+            box-shadow: 
+                var(--menu-hover-shadow, 10px 10px 0 rgba(0, 51, 102, 0.5)),
+                0 0 40px rgba(0, 119, 238, 0.6);
+        }
+        
+        .menu-item:hover::before {
+            left: 100%;
+        }
+        
+        .menu-item:active {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 
+                var(--menu-active-shadow, 3px 3px 0 rgba(0, 51, 102, 0.5)),
+                0 0 20px rgba(0, 102, 204, 0.4);
+        }
+        
+        /* Game Elements */
+        .game-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        .sun {
+            position: absolute;
+            width: var(--sun-size, 80px);
+            height: var(--sun-size, 80px);
+            background: var(--sun-sprite, radial-gradient(circle, #ffde00 0%, #ff9500 100%));
+            border-radius: 50%;
+            box-shadow: 
+                0 0 30px #ffde00,
+                0 0 60px rgba(255, 222, 0, 0.3);
+            animation: sunFloat 6s ease-in-out infinite;
+            cursor: pointer;
+            pointer-events: all;
+            z-index: 6;
+        }
+        
+        @keyframes sunFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-20px) rotate(90deg); }
+            50% { transform: translateY(-40px) rotate(180deg); }
+            75% { transform: translateY(-20px) rotate(270deg); }
+        }
+        
+        /* PvZ Maker Engine */
+        #pvz-maker-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #00a8ff;
+            color: white;
+            border: 3px solid #ffde00;
+            border-radius: 10px;
+            padding: 12px 20px;
+            cursor: pointer;
+            z-index: 1001;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 0 20px rgba(0, 168, 255, 0.5);
+            font-family: var(--game-font, 'Astounder Round BB', sans-serif);
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+        
+        #pvz-maker-toggle:hover {
+            background: #0097e6;
+            transform: scale(1.05);
+        }
+        
+        #pvz-maker-panel {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            width: 700px;
+            max-height: 85vh;
+            background: rgba(10, 26, 42, 0.98);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            border: 3px solid #00a8ff;
+            z-index: 1000;
+            display: none;
+            overflow-y: auto;
+            font-size: 14px;
+            box-shadow: 0 0 40px rgba(0, 168, 255, 0.3);
+            font-family: var(--game-font, 'Astounder Round BB', sans-serif);
+        }
+        
+        .maker-section {
+            margin-bottom: 20px;
+            border: 1px solid #00a8ff;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .maker-header {
+            background: #00a8ff;
+            color: white;
+            padding: 12px 15px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--game-font, 'Astounder Round BB', sans-serif);
+            letter-spacing: 1px;
+        }
+        
+        .maker-content {
+            background: #1a2a3a;
+            padding: 15px;
+            display: block;
+        }
+        
+        .maker-section.collapsed .maker-content {
+            display: none;
+        }
+        
+        .maker-control {
+            margin-bottom: 12px;
+        }
+        
+        .maker-control label {
+            display: block;
+            color: #00a8ff;
+            margin-bottom: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            font-family: var(--game-font, 'Astounder Round BB', sans-serif);
+            letter-spacing: 0.5px;
+        }
+        
+        .maker-control input, .maker-control select, .maker-control textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #34495e;
+            border-radius: 4px;
+            background: #2c3e50;
+            color: white;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+        }
+        
+        .maker-control textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        
+        .maker-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .maker-btn {
+            padding: 8px 15px;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.2s;
+            font-family: var(--game-font, 'Astounder Round BB', sans-serif);
+            letter-spacing: 1px;
+        }
+        
+        .maker-btn:hover {
+            background: #0077ee;
+            transform: translateY(-2px);
+        }
+        
+        .maker-btn.primary {
+            background: #00a8ff;
+        }
+        
+        .maker-btn.primary:hover {
+            background: #0097e6;
+        }
+        
+        .maker-btn.danger {
+            background: #d40000;
+        }
+        
+        .maker-btn.danger:hover {
+            background: #ff0000;
+        }
+        
+        .maker-btn.cloud {
+            background: #8e44ad;
+        }
+        
+        .maker-btn.cloud:hover {
+            background: #9b59b6;
+        }
+        
+        .maker-btn.code {
+            background: #e67e22;
+        }
+        
+        .maker-btn.code:hover {
+            background: #d35400;
+        }
+        
+        /* Code Editor Styles */
+        .code-editor {
+            width: 100%;
+            height: 300px;
+            background: #1e1e1e;
+            border: 1px solid #34495e;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            color: #d4d4d4;
+            padding: 10px;
+            resize: vertical;
+            line-height: 1.5;
+        }
+        
+        .code-toolbar {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .code-template {
+            background: #2c3e50;
+            border: 1px solid #34495e;
+            border-radius: 3px;
+            padding: 5px 10px;
+            color: white;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        
+        .code-template:hover {
+            background: #34495e;
+        }
+        
+        .code-output {
+            background: #2c3e50;
+            border: 1px solid #34495e;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #2ecc71;
+        }
+        
+        .sprite-preview {
+            width: 60px;
+            height: 60px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            border: 2px solid #00a8ff;
+            border-radius: 5px;
+            margin: 5px;
+            display: inline-block;
+            cursor: pointer;
+        }
+        
+        .sprite-preview:hover {
+            border-color: #ffde00;
+            transform: scale(1.1);
+        }
+        
+        .sprite-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        /* Cloud System Styles */
+        .cloud-section {
+            background: linear-gradient(145deg, #8e44ad, #9b59b6);
+            border: 2px solid #ffde00;
+        }
+        
+        .cloud-item {
+            background: #34495e;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            border-left: 4px solid #8e44ad;
+        }
+        
+        .cloud-item:hover {
+            background: #2c3e50;
+        }
+        
+        .cloud-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+        }
+        
+        .cloud-item-name {
+            font-weight: bold;
+            color: #ffde00;
+        }
+        
+        .cloud-item-date {
+            font-size: 12px;
+            color: #bdc3c7;
+        }
+        
+        /* Screens */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 26, 42, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        
+        .screen.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .screen-content {
+            background: linear-gradient(145deg, #2a4a6a, #1a3a5a);
+            border: 10px solid #00a8ff;
+            border-radius: 25px;
+            padding: 50px;
+            width: 70%;
+            max-width: 1000px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 0 60px rgba(0, 168, 255, 0.3);
+        }
+        
+        .screen-title {
+            color: #00a8ff;
+            font-size: 72px;
+            margin-bottom: 40px;
+            text-shadow: 4px 4px 0 #000;
+            font-weight: 900;
+            font-family: var(--game-font, 'Astounder Round BB', sans-serif);
+            letter-spacing: 4px;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            background: #d40000;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 30px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            transition: all 0.2s;
+            font-family: var(--game-font, 'Astounder Round BB', sans-serif);
+        }
+        
+        .close-btn:hover {
+            background: #ff0000;
+            transform: scale(1.1);
+        }
+        
+        /* Game Grid */
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            width: 100%;
+        }
+        
+        .game-mode {
+            background: linear-gradient(145deg, #00a8ff, #0097e6);
+            border: 5px solid #0066cc;
+            border-radius: 15px;
+            padding: 25px 20px;
+            font-size: 28px;
+            font-weight: 700;
+            color: #ffffff;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.3);
+            box-shadow: 5px 5px 0 rgba(0, 102, 204, 0.5);
+            font-family: var(--game-font, 'Astounder Round BB', sans-serif);
+        }
+        
+        .game-mode:hover {
+            background: linear-gradient(145deg, #00b8ff, #00a7e6);
+            transform: translateY(-8px) scale(1.05);
+            box-shadow: 8px 8px 0 rgba(0, 102, 204, 0.5);
+        }
+        
+        /* Credits Screen */
+        .credits-content {
+            max-height: 70vh;
+            overflow-y: auto;
+            text-align: left;
+            padding: 20px;
+        }
+        
+        .credits-category {
+            margin-bottom: 30px;
+        }
+        
+        .credits-title {
+            color: #00a8ff;
+            font-size: 36px;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #00a8ff;
+            padding-bottom: 5px;
+        }
+        
+        .credits-list {
+            color: white;
+            font-size: 24px;
+            line-height: 1.6;
+        }
+        
+        .credits-list li {
+            margin-bottom: 8px;
+            padding-left: 20px;
+        }
+        
+        /* Hide scrollbars but keep functionality */
+        #pvz-maker-panel::-webkit-scrollbar,
+        .credits-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        #pvz-maker-panel::-webkit-scrollbar-track,
+        .credits-content::-webkit-scrollbar-track {
+            background: #1a2a3a;
+            border-radius: 4px;
+        }
+        
+        #pvz-maker-panel::-webkit-scrollbar-thumb {
+            background: #00a8ff;
+            border-radius: 4px;
+        }
+        
+        .credits-content::-webkit-scrollbar-thumb {
+            background: #00a8ff;
+            border-radius: 4px;
+        }
+
+        /* Font Styling */
+        .game-font {
+            font-family: var(--game-font, 'Astounder Round BB', sans-serif);
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+        }
+        
+        /* Sprite Library */
+        .sprite-library {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #34495e;
+            border-radius: 5px;
+            padding: 10px;
+            background: #2c3e50;
+        }
+    </style>
+</head>
+<body>
+    <!-- PvZ Maker Toggle Button -->
+    <button id="pvz-maker-toggle">PvZ MAKER</button>
+    
+    <!-- PvZ Maker Panel -->
+    <div id="pvz-maker-panel">
+        <div class="maker-section">
+            <div class="maker-header" onclick="toggleMakerSection(this)">
+                🎨 FONT SETTINGS
+                <span>▼</span>
+            </div>
+            <div class="maker-content">
+                <div class="maker-control">
+                    <label>Game Font Family</label>
+                    <select id="game-font-family">
+                        <option value="'Astounder Round BB', sans-serif">Astounder Round BB</option>
+                        <option value="'Burbank Big Condensed', sans-serif">Burbank Big Condensed</option>
+                        <option value="'Arial Black', sans-serif">Arial Black</option>
+                        <option value="'Impact', sans-serif">Impact</option>
+                        <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+                        <option value="'Press Start 2P', cursive">Press Start 2P</option>
+                    </select>
+                </div>
+                <div class="maker-control">
+                    <label>Custom Font URL (Google Fonts)</label>
+                    <input type="text" id="custom-font-url" placeholder="https://fonts.googleapis.com/css2?family=...">
+                    <button class="maker-btn" onclick="applyCustomFont()" style="margin-top: 5px; width: 100%;">APPLY CUSTOM FONT</button>
+                </div>
+                <div class="maker-row">
+                    <div class="maker-control">
+                        <label>Menu Font Size</label>
+                        <input type="number" id="menu-font-size" value="38" min="20" max="60">
+                    </div>
+                    <div class="maker-control">
+                        <label>Title Font Size</label>
+                        <input type="number" id="title-font-size" value="72" min="40" max="120">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="maker-section">
+            <div class="maker-header" onclick="toggleMakerSection(this)">
+                💻 CODE EDITOR
+                <span>▼</span>
+            </div>
+            <div class="maker-content">
+                <div class="code-toolbar">
+                    <button class="maker-btn code" onclick="runCode()">RUN CODE</button>
+                    <button class="maker-btn" onclick="saveCode()">SAVE CODE</button>
+                    <button class="maker-btn" onclick="loadCode()">LOAD CODE</button>
+                    <button class="maker-btn danger" onclick="clearCode()">CLEAR</button>
+                </div>
+                
+                <div class="code-toolbar">
+                    <div class="code-template" onclick="insertTemplate('plant')">PLANT TEMPLATE</div>
+                    <div class="code-template" onclick="insertTemplate('zombie')">ZOMBIE TEMPLATE</div>
+                    <div class="code-template" onclick="insertTemplate('level')">LEVEL TEMPLATE</div>
+                    <div class="code-template" onclick="insertTemplate('game')">GAME LOGIC</div>
+                </div>
+                
+                <textarea class="code-editor" id="code-editor" placeholder="Write your PvZ game code here...">// Plants vs Zombies Online - Code Editor
+// Write JavaScript code to customize your game
+
+class Plant {
+    constructor(name, cost, damage, health) {
+        this.name = name;
+        this.cost = cost;
+        this.damage = damage;
+        this.health = health;
+    }
+    
+    attack() {
+        console.log(this.name + " is attacking!");
+        return this.damage;
+    }
+}
+
+// Example: Create a new plant
+const peashooter = new Plant("Peashooter", 100, 25, 100);
+console.log("Created: " + peashooter.name);</textarea>
+                
+                <div class="code-output" id="code-output">
+                    // Code output will appear here
+                </div>
+            </div>
+        </div>
+        
+        <div class="maker-section">
+            <div class="maker-header" onclick="toggleMakerSection(this)">
+                ☁️ CLOUD SAVES
+                <span>▼</span>
+            </div>
+            <div class="maker-content">
+                <div class="maker-control">
+                    <label>Save Name</label>
+                    <input type="text" id="cloud-save-name" placeholder="Enter save name">
+                </div>
+                <div class="maker-row">
+                    <button class="maker-btn cloud" onclick="saveToCloud()">SAVE TO CLOUD</button>
+                    <button class="maker-btn" onclick="refreshCloudSaves()">REFRESH</button>
+                </div>
+                <div class="maker-control">
+                    <label>Your Cloud Saves</label>
+                    <div id="cloud-saves-list" class="sprite-library">
+                        <!-- Cloud saves will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="maker-section">
+            <div class="maker-header" onclick="toggleMakerSection(this)">
+                🖼️ BACKGROUND & TITLE
+                <span>▼</span>
+            </div>
+            <div class="maker-content">
+                <div class="maker-control">
+                    <label>Background Image URL</label>
+                    <input type="text" id="bg-image" value="https://plantsvszombies.wiki.gg/images/World_Map_Background.png?ee1749" placeholder="Paste background image URL">
+                    <button class="maker-btn" onclick="applyBackground()" style="margin-top: 5px; width: 100%;">APPLY BACKGROUND</button>
+                </div>
+                <div class="maker-control">
+                    <label>Title Image URL</label>
+                    <input type="text" id="title-image" value="https://static.wikia.nocookie.net/plantsvszombies/images/f/f9/Plants_vs._Zombies_Online.png/revision/latest?cb=20140719204000" placeholder="Paste title image URL">
+                    <button class="maker-btn" onclick="applyTitleImage()" style="margin-top: 5px; width: 100%;">APPLY TITLE IMAGE</button>
+                </div>
+                <div class="maker-row">
+                    <div class="maker-control">
+                        <label>Title Width</label>
+                        <input type="number" id="title-width" value="800" min="100" max="1200">
+                    </div>
+                    <div class="maker-control">
+                        <label>Title Height</label>
+                        <input type="number" id="title-height" value="300" min="50" max="500">
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="maker-section">
+            <div class="maker-header" onclick="toggleMakerSection(this)">
+                🎨 SPRITE MANAGER
+                <span>▼</span>
+            </div>
+            <div class="maker-content">
+                <div class="maker-control">
+                    <label>Custom Sprite URL</label>
+                    <input type="text" id="custom-sprite" placeholder="Paste any sprite URL">
+                    <button class="maker-btn" onclick="addCustomSprite()" style="margin-top: 5px; width: 100%;">ADD TO LIBRARY</button>
+                </div>
+                
+                <div class="maker-control">
+                    <label>Sprite Library</label>
+                    <div class="sprite-library">
+                        <div class="sprite-grid">
+                            <div class="sprite-preview" style="background-image: url('https://static.wikia.nocookie.net/plantsvszombies/images/7/7c/Crazy_Dave_PvZ2.png/revision/latest?cb=20130827032831')" onclick="setSpriteFromLibrary(this)"></div>
+                            <div class="sprite-preview" style="background-image: url('https://static.wikia.nocookie.net/plantsvszombies/images/4/40/PeashooterHD.png/revision/latest?cb=20170226061817')" onclick="setSpriteFromLibrary(this)"></div>
+                            <div class="sprite-preview" style="background-image: url('https://static.wikia.nocookie.net/plantsvszombies/images/9/92/Sunflower_PvZ2.png/revision/latest?cb=20170226061951')" onclick="setSpriteFromLibrary(this)"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="maker-section">
+            <div class="maker-header" onclick="toggleMakerSection(this)">
+                📝 MENU EDITOR
+                <span>▼</span>
+            </div>
+            <div class="maker-content">
+                <div id="menu-items-container">
+                    <!-- Menu items will be populated by JavaScript -->
+                </div>
+                <div class="maker-row">
+                    <input type="text" id="new-menu-item" placeholder="New menu option name" style="flex: 1;">
+                    <button class="maker-btn primary" onclick="addMenuItem()">ADD MENU ITEM</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="maker-section">
+            <div class="maker-header" onclick="toggleMakerSection(this)">
+                🎯 GAME MODES
+                <span>▼</span>
+            </div>
+            <div class="maker-content">
+                <div id="game-modes-container">
+                    <!-- Game modes will be populated by JavaScript -->
+                </div>
+                <div class="maker-row">
+                    <input type="text" id="new-game-mode" placeholder="New game mode name" style="flex: 1;">
+                    <button class="maker-btn primary" onclick="addGameMode()">ADD GAME MODE</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="maker-section">
+            <div class="maker-header" onclick="toggleMakerSection(this)">
+                💾 LOCAL PROJECTS
+                <span>▼</span>
+            </div>
+            <div class="maker-content">
+                <div class="maker-row">
+                    <button class="maker-btn primary" onclick="saveProject()">SAVE PROJECT</button>
+                    <button class="maker-btn" onclick="loadProject()">LOAD PROJECT</button>
+                    <button class="maker-btn danger" onclick="resetProject()">RESET PROJECT</button>
+                </div>
+                <div class="maker-control">
+                    <label>Project Name</label>
+                    <input type="text" id="project-name" value="My PvZ Game" placeholder="Enter project name">
+                </div>
+                <div class="maker-control">
+                    <label>Project Data (JSON)</label>
+                    <textarea id="project-json" placeholder="Project JSON data will appear here"></textarea>
+                </div>
+                <div class="maker-row">
+                    <button class="maker-btn" onclick="exportProject()">EXPORT JSON</button>
+                    <button class="maker-btn" onclick="importProject()">IMPORT JSON</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Container -->
+    <div id="game-container">
+        <!-- Title Section -->
+        <div class="title-container">
+            <div class="title-image" id="title-image"></div>
+        </div>
+        
+        <!-- Main Menu -->
+        <div class="menu-container" id="main-menu">
+            <!-- Menu items populated by JavaScript -->
+        </div>
+        
+        <!-- Singleplayer Screen -->
+        <div class="screen" id="singleplayer-screen">
+            <div class="screen-content">
+                <button class="close-btn" onclick="closeScreen('singleplayer-screen')">×</button>
+                <div class="screen-title game-font">SINGLEPLAYER</div>
+                <div class="game-grid">
+                    <div class="game-mode" onclick="startGame('ADVENTURE')">ADVENTURE</div>
+                    <div class="game-mode" onclick="startGame('SURVIVAL')">SURVIVAL</div>
+                    <div class="game-mode" onclick="startGame('PUZZLE')">PUZZLE</div>
+                    <div class="game-mode" onclick="startGame('MINI-GAMES')">MINI-GAMES</div>
+                    <div class="game-mode" onclick="startGame('ZOMBOSS')">ZOMBOSS</div>
+                    <div class="game-mode" onclick="startGame('PRACTICE')">PRACTICE</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Multiplayer Screen -->
+        <div class="screen" id="multiplayer-screen">
+            <div class="screen-content">
+                <button class="close-btn" onclick="closeScreen('multiplayer-screen')">×</button>
+                <div class="screen-title game-font">MULTIPLAYER</div>
+                <div class="game-grid">
+                    <div class="game-mode" onclick="startMultiplayer('CO-OP')">CO-OP MODE</div>
+                    <div class="game-mode" onclick="startMultiplayer('VS')">VS MODE</div>
+                    <div class="game-mode" onclick="startMultiplayer('TEAM')">TEAM BATTLE</div>
+                    <div class="game-mode" onclick="startMultiplayer('TOURNAMENT')">TOURNAMENT</div>
+                    <div class="game-mode" onclick="startMultiplayer('RANKED')">RANKED</div>
+                    <div class="game-mode" onclick="startMultiplayer('CUSTOM')">CUSTOM GAME</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Settings Screen -->
+        <div class="screen" id="settings-screen">
+            <div class="screen-content">
+                <button class="close-btn" onclick="closeScreen('settings-screen')">×</button>
+                <div class="screen-title game-font">SETTINGS</div>
+                <div class="credits-content">
+                    <div class="credits-category">
+                        <div class="credits-title">AUDIO</div>
+                        <ul class="credits-list">
+                            <li>Music Volume: ████████░░ 80%</li>
+                            <li>Sound Effects: ██████████ 100%</li>
+                            <li>Voice Volume: █████░░░░░ 50%</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="credits-category">
+                        <div class="credits-title">GRAPHICS</div>
+                        <ul class="credits-list">
+                            <li>Resolution: 1920x1080</li>
+                            <li>Quality: ULTRA</li>
+                            <li>Fullscreen: ENABLED</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="credits-category">
+                        <div class="credits-title">CONTROLS</div>
+                        <ul class="credits-list">
+                            <li>Mouse Sensitivity: MEDIUM</li>
+                            <li>Key Bindings: DEFAULT</li>
+                            <li>Controller: ENABLED</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Login Screen -->
+        <div class="screen" id="login-screen">
+            <div class="screen-content">
+                <button class="close-btn" onclick="closeScreen('login-screen')">×</button>
+                <div class="screen-title game-font">LOGIN</div>
+                <div style="color: white; font-size: 24px; margin: 30px 0;">
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px;">USERNAME:</label>
+                        <input type="text" style="width: 100%; padding: 15px; font-size: 20px; border-radius: 8px; border: 3px solid #00a8ff; background: #2c3e50; color: white;">
+                    </div>
+                    <div style="margin-bottom: 30px;">
+                        <label style="display: block; margin-bottom: 8px;">PASSWORD:</label>
+                        <input type="password" style="width: 100%; padding: 15px; font-size: 20px; border-radius: 8px; border: 3px solid #00a8ff; background: #2c3e50; color: white;">
+                    </div>
+                    <button class="game-mode" style="width: 100%;" onclick="attemptLogin()">LOGIN</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Credits Screen -->
+        <div class="screen" id="credits-screen">
+            <div class="screen-content">
+                <button class="close-btn" onclick="closeScreen('credits-screen')">×</button>
+                <div class="screen-title game-font">CREDITS</div>
+                <div class="credits-content">
+                    <div class="credits-category">
+                        <div class="credits-title">ORIGINAL GAME</div>
+                        <ul class="credits-list">
+                            <li>Plants vs Zombies - PopCap Games</li>
+                            <li>Game Director: George Fan</li>
+                            <li>Art Director: Rich Werner</li>
+                            <li>Music: Laura Shigihara</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="credits-category">
+                        <div class="credits-title">ONLINE VERSION</div>
+                        <ul class="credits-list">
+                            <li>Developer: PvZ Online Team</li>
+                            <li>UI Design: Astounder Round BB Font</li>
+                            <li>Cloud System: PvZ Maker Engine</li>
+                            <li>Special Thanks: PvZ Community</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="credits-category">
+                        <div class="credits-title">SPECIAL FEATURES</div>
+                        <ul class="credits-list">
+                            <li>PvZ Maker - Custom Game Engine</li>
+                            <li>Cloud Save System</li>
+                            <li>Sprite Library Manager</li>
+                            <li>Real-time Visual Editor</li>
+                            <li>JavaScript Code Editor</li>
+                            <li>Custom Font System</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Game Elements -->
+        <div class="game-elements" id="game-elements">
+            <!-- Suns will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        // Game Configuration
+        const gameConfig = {
+            title: "PLANTS VS ZOMBIES",
+            subtitle: "ONLINE EDITION",
+            menuItems: ["SINGLEPLAYER", "MULTIPLAYER", "SETTINGS", "LOGIN", "CREDITS", "LEAVE GAME"],
+            gameModes: ["ADVENTURE", "SURVIVAL", "PUZZLE", "MINI-GAMES", "ZOMBOSS", "PRACTICE"],
+            multiplayerModes: ["CO-OP MODE", "VS MODE", "TEAM BATTLE", "TOURNAMENT", "RANKED", "CUSTOM GAME"],
+            visualElements: {
+                sunFrequency: 3000
+            },
+            styles: {
+                fontFamily: "'Astounder Round BB', sans-serif",
+                bgImage: "url('https://plantsvszombies.wiki.gg/images/World_Map_Background.png?ee1749')",
+                titleImage: "url('https://static.wikia.nocookie.net/plantsvszombies/images/f/f9/Plants_vs._Zombies_Online.png/revision/latest?cb=20140719204000')",
+                titleWidth: 800,
+                titleHeight: 300,
+                menuFontSize: 38,
+                titleFontSize: 72
+            },
+            layout: {
+                elements: []
+            }
+        };
+
+        // Cloud Save System
+        const cloudSaves = {
+            save: function(saveName, data) {
+                const saves = this.getSaves();
+                const saveData = {
+                    name: saveName,
+                    data: data,
+                    timestamp: new Date().toISOString(),
+                    id: Date.now().toString()
+                };
+                saves.push(saveData);
+                localStorage.setItem('pvzCloudSaves', JSON.stringify(saves));
+                return saveData;
+            },
+            
+            load: function(saveId) {
+                const saves = this.getSaves();
+                return saves.find(save => save.id === saveId);
+            },
+            
+            getSaves: function() {
+                const saves = localStorage.getItem('pvzCloudSaves');
+                return saves ? JSON.parse(saves) : [];
+            },
+            
+            delete: function(saveId) {
+                const saves = this.getSaves();
+                const filteredSaves = saves.filter(save => save.id !== saveId);
+                localStorage.setItem('pvzCloudSaves', JSON.stringify(filteredSaves));
+            },
+            
+            clear: function() {
+                localStorage.removeItem('pvzCloudSaves');
+            }
+        };
+
+        // Code Editor System
+        const codeEditor = {
+            save: function(codeName, code) {
+                const codes = this.getCodes();
+                const codeData = {
+                    name: codeName,
+                    code: code,
+                    timestamp: new Date().toISOString(),
+                    id: Date.now().toString()
+                };
+                codes.push(codeData);
+                localStorage.setItem('pvzCodes', JSON.stringify(codes));
+                return codeData;
+            },
+            
+            load: function(codeId) {
+                const codes = this.getCodes();
+                return codes.find(code => code.id === codeId);
+            },
+            
+            getCodes: function() {
+                const codes = localStorage.getItem('pvzCodes');
+                return codes ? JSON.parse(codes) : [];
+            },
+            
+            delete: function(codeId) {
+                const codes = this.getCodes();
+                const filteredCodes = codes.filter(code => code.id !== codeId);
+                localStorage.setItem('pvzCodes', JSON.stringify(filteredCodes));
+            }
+        };
+
+        // PvZ Maker Engine
+        const pvzMakerToggle = document.getElementById('pvz-maker-toggle');
+        const pvzMakerPanel = document.getElementById('pvz-maker-panel');
+        
+        // Initialize PvZ Maker
+        pvzMakerToggle.addEventListener('click', () => {
+            pvzMakerPanel.style.display = pvzMakerPanel.style.display === 'block' ? 'none' : 'block';
+            refreshCloudSaves();
+        });
+        
+        // Initialize Game
+        function initGame() {
+            updateMenu();
+            applyStyles();
+            startSunSpawner();
+            refreshCloudSaves();
+        }
+        
+        // Update Main Menu
+        function updateMenu() {
+            const menuContainer = document.getElementById('main-menu');
+            const makerContainer = document.getElementById('menu-items-container');
+            
+            menuContainer.innerHTML = '';
+            makerContainer.innerHTML = '';
+            
+            gameConfig.menuItems.forEach((item, index) => {
+                // Create menu item
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item game-font';
+                menuItem.textContent = item;
+                menuItem.onclick = () => handleMenuClick(item);
+                menuContainer.appendChild(menuItem);
+                
+                // Create maker control
+                const makerItem = document.createElement('div');
+                makerItem.className = 'element-item';
+                makerItem.innerHTML = `
+                    <span class="game-font">${item}</span>
+                    <div class="element-controls">
+                        <button class="maker-btn" onclick="editMenuItem(${index})">EDIT</button>
+                        <button class="maker-btn danger" onclick="removeMenuItem(${index})">REMOVE</button>
+                    </div>
+                `;
+                makerContainer.appendChild(makerItem);
+            });
+        }
+        
+        // Apply Styles and Images
+        function applyStyles() {
+            document.documentElement.style.setProperty('--game-font', gameConfig.styles.fontFamily);
+            document.documentElement.style.setProperty('--bg-image', gameConfig.styles.bgImage);
+            document.documentElement.style.setProperty('--title-image', gameConfig.styles.titleImage);
+            document.documentElement.style.setProperty('--title-width', `${gameConfig.styles.titleWidth}px`);
+            document.documentElement.style.setProperty('--title-height', `${gameConfig.styles.titleHeight}px`);
+            document.documentElement.style.setProperty('--menu-font-size', `${gameConfig.styles.menuFontSize}px`);
+            
+            // Update font sizes for screen titles
+            document.querySelectorAll('.screen-title').forEach(title => {
+                title.style.fontSize = `${gameConfig.styles.titleFontSize}px`;
+            });
+        }
+        
+        // Sun Spawner
+        function startSunSpawner() {
+            if (window.sunInterval) clearInterval(window.sunInterval);
+            
+            window.sunInterval = setInterval(() => {
+                const sun = document.createElement('div');
+                sun.className = 'sun';
+                
+                const x = Math.random() * 1600 + 160;
+                sun.style.left = `${x}px`;
+                sun.style.top = '-100px';
+                
+                document.getElementById('game-elements').appendChild(sun);
+                
+                // Animate sun falling
+                let y = -100;
+                const fall = setInterval(() => {
+                    y += 4;
+                    sun.style.top = `${y}px`;
+                    
+                    if (y > 1200) {
+                        clearInterval(fall);
+                        sun.remove();
+                    }
+                }, 30);
+                
+                // Collect sun on click
+                sun.addEventListener('click', () => {
+                    sun.remove();
+                    clearInterval(fall);
+                });
+                
+            }, gameConfig.visualElements.sunFrequency);
+        }
+        
+        // Menu Handlers
+        function handleMenuClick(action) {
+            switch(action) {
+                case 'SINGLEPLAYER':
+                    document.getElementById('singleplayer-screen').classList.add('active');
+                    break;
+                case 'MULTIPLAYER':
+                    document.getElementById('multiplayer-screen').classList.add('active');
+                    break;
+                case 'SETTINGS':
+                    document.getElementById('settings-screen').classList.add('active');
+                    break;
+                case 'LOGIN':
+                    document.getElementById('login-screen').classList.add('active');
+                    break;
+                case 'CREDITS':
+                    document.getElementById('credits-screen').classList.add('active');
+                    break;
+                case 'LEAVE GAME':
+                    if (confirm('ARE YOU SURE YOU WANT TO LEAVE THE GAME?')) {
+                        alert('THANKS FOR PLAYING PLANTS VS ZOMBIES ONLINE!');
+                    }
+                    break;
+                case 'PVZ MAKER':
+                    pvzMakerPanel.style.display = 'block';
+                    refreshCloudSaves();
+                    break;
+            }
+        }
+        
+        function startGame(mode) {
+            alert(`🎮 STARTING SINGLEPLAYER: ${mode} MODE!\n\nTHIS WOULD LAUNCH THE SELECTED GAME MODE.`);
+            closeScreen('singleplayer-screen');
+        }
+        
+        function startMultiplayer(mode) {
+            alert(`🎮 STARTING MULTIPLAYER: ${mode} MODE!\n\nTHIS WOULD CONNECT TO MULTIPLAYER SERVERS.`);
+            closeScreen('multiplayer-screen');
+        }
+        
+        function attemptLogin() {
+            alert('🔐 LOGIN SYSTEM WOULD AUTHENTICATE CREDENTIALS');
+            closeScreen('login-screen');
+        }
+        
+        function closeScreen(screenId) {
+            document.getElementById(screenId).classList.remove('active');
+        }
+        
+        // PvZ Maker Functions
+        window.toggleMakerSection = function(header) {
+            const section = header.parentElement;
+            section.classList.toggle('collapsed');
+            header.querySelector('span').textContent = 
+                section.classList.contains('collapsed') ? '▶' : '▼';
+        };
+        
+        // Font Management Functions
+        window.applyCustomFont = function() {
+            const fontUrl = document.getElementById('custom-font-url').value;
+            if (fontUrl) {
+                // Create a link element for the font
+                const link = document.createElement('link');
+                link.rel = 'stylesheet';
+                link.href = fontUrl;
+                document.head.appendChild(link);
+                
+                // Extract font family from URL
+                const fontFamily = fontUrl.split('family=')[1]?.split('&')[0]?.replace('+', ' ');
+                if (fontFamily) {
+                    gameConfig.styles.fontFamily = `'${fontFamily}', sans-serif`;
+                    applyStyles();
+                    alert('CUSTOM FONT APPLIED SUCCESSFULLY!');
+                }
+            }
+        };
+        
+        // Code Editor Functions
+        window.runCode = function() {
+            const code = document.getElementById('code-editor').value;
+            const output = document.getElementById('code-output');
+            
+            try {
+                // Capture console.log output
+                const originalLog = console.log;
+                let logOutput = '';
+                
+                console.log = function(...args) {
+                    logOutput += args.join(' ') + '\n';
+                    originalLog.apply(console, args);
+                };
+                
+                // Execute the code
+                eval(code);
+                
+                // Restore original console.log
+                console.log = originalLog;
+                
+                output.innerHTML = logOutput || '// Code executed successfully!';
+                output.style.color = '#2ecc71';
+            } catch (error) {
+                output.innerHTML = '// ERROR: ' + error.message;
+                output.style.color = '#e74c3c';
+            }
+        };
+        
+        window.saveCode = function() {
+            const codeName = prompt('Enter a name for your code:');
+            if (codeName) {
+                const code = document.getElementById('code-editor').value;
+                codeEditor.save(codeName, code);
+                alert('Code saved successfully!');
+            }
+        };
+        
+        window.loadCode = function() {
+            const codes = codeEditor.getCodes();
+            if (codes.length === 0) {
+                alert('No saved code found!');
+                return;
+            }
+            
+            const codeList = codes.map(code => 
+                `${code.name} (${new Date(code.timestamp).toLocaleDateString()})`
+            ).join('\n');
+            
+            const codeName = prompt(`Available codes:\n\n${codeList}\n\nEnter code name to load:`);
+            if (codeName) {
+                const code = codes.find(c => c.name === codeName);
+                if (code) {
+                    document.getElementById('code-editor').value = code.code;
+                    alert('Code loaded successfully!');
+                } else {
+                    alert('Code not found!');
+                }
+            }
+        };
+        
+        window.clearCode = function() {
+            if (confirm('Clear all code?')) {
+                document.getElementById('code-editor').value = '';
+                document.getElementById('code-output').innerHTML = '// Code output will appear here';
+            }
+        };
+        
+        window.insertTemplate = function(type) {
+            const editor = document.getElementById('code-editor');
+            let template = '';
+            
+            switch(type) {
+                case 'plant':
+                    template = `// Plant Class Template
+class Plant {
+    constructor(name, cost, damage, health) {
+        this.name = name;
+        this.cost = cost;
+        this.damage = damage;
+        this.health = health;
+        this.cooldown = 0;
+    }
+    
+    attack() {
+        if (this.cooldown <= 0) {
+            console.log(this.name + " attacks for " + this.damage + " damage!");
+            this.cooldown = 60; // 1 second cooldown
+            return this.damage;
+        }
+        return 0;
+    }
+    
+    update() {
+        if (this.cooldown > 0) this.cooldown--;
+    }
+}
+
+// Create a custom plant
+const customPlant = new Plant("Super Peashooter", 150, 35, 120);
+console.log("Created: " + customPlant.name);`;
+                    break;
+                    
+                case 'zombie':
+                    template = `// Zombie Class Template
+class Zombie {
+    constructor(name, health, speed, damage) {
+        this.name = name;
+        this.health = health;
+        this.speed = speed;
+        this.damage = damage;
+        this.position = 0;
+    }
+    
+    move() {
+        this.position += this.speed;
+        console.log(this.name + " moves to position " + this.position.toFixed(1));
+    }
+    
+    takeDamage(amount) {
+        this.health -= amount;
+        console.log(this.name + " takes " + amount + " damage! Health: " + this.health);
+        return this.health <= 0;
+    }
+}
+
+// Create a custom zombie
+const customZombie = new Zombie("Armored Zombie", 200, 0.5, 2);
+console.log("Created: " + customZombie.name);`;
+                    break;
+            }
+            
+            editor.value += '\n\n' + template;
+        };
+        
+        // Cloud Save Functions
+        window.saveToCloud = function() {
+            const saveName = document.getElementById('cloud-save-name').value;
+            if (!saveName) {
+                alert('PLEASE ENTER A SAVE NAME!');
+                return;
+            }
+            
+            const projectData = {
+                name: saveName,
+                config: gameConfig,
+                timestamp: new Date().toISOString()
+            };
+            
+            cloudSaves.save(saveName, projectData);
+            document.getElementById('cloud-save-name').value = '';
+            refreshCloudSaves();
+            alert('SAVED TO CLOUD SUCCESSFULLY!');
+        };
+        
+        window.refreshCloudSaves = function() {
+            const savesList = document.getElementById('cloud-saves-list');
+            const saves = cloudSaves.getSaves();
+            
+            savesList.innerHTML = '';
+            
+            if (saves.length === 0) {
+                savesList.innerHTML = '<div style="color: #777; text-align: center; padding: 20px;">NO CLOUD SAVES FOUND</div>';
+                return;
+            }
+            
+            saves.forEach(save => {
+                const saveElement = document.createElement('div');
+                saveElement.className = 'cloud-item';
+                saveElement.innerHTML = `
+                    <div class="cloud-item-header">
+                        <div class="cloud-item-name">${save.name}</div>
+                        <div class="cloud-item-date">${new Date(save.timestamp).toLocaleDateString()}</div>
+                    </div>
+                    <div class="element-controls">
+                        <button class="maker-btn" onclick="loadFromCloud('${save.id}')">LOAD</button>
+                        <button class="maker-btn danger" onclick="deleteFromCloud('${save.id}')">DELETE</button>
+                    </div>
+                `;
+                savesList.appendChild(saveElement);
+            });
+        };
+        
+        window.loadFromCloud = function(saveId) {
+            const save = cloudSaves.load(saveId);
+            if (save) {
+                Object.assign(gameConfig, save.data.config);
+                initGame();
+                alert('LOADED FROM CLOUD: ' + save.name);
+            }
+        };
+        
+        window.deleteFromCloud = function(saveId) {
+            if (confirm('DELETE THIS CLOUD SAVE?')) {
+                cloudSaves.delete(saveId);
+                refreshCloudSaves();
+            }
+        };
+        
+        // Sprite Management Functions
+        window.applyBackground = function() {
+            const bgUrl = document.getElementById('bg-image').value;
+            if (bgUrl) {
+                gameConfig.styles.bgImage = `url('${bgUrl}')`;
+                applyStyles();
+            }
+        };
+        
+        window.applyTitleImage = function() {
+            const titleUrl = document.getElementById('title-image').value;
+            if (titleUrl) {
+                gameConfig.styles.titleImage = `url('${titleUrl}')`;
+                gameConfig.styles.titleWidth = parseInt(document.getElementById('title-width').value);
+                gameConfig.styles.titleHeight = parseInt(document.getElementById('title-height').value);
+                applyStyles();
+            }
+        };
+        
+        window.addCustomSprite = function() {
+            const spriteUrl = document.getElementById('custom-sprite').value;
+            if (spriteUrl) {
+                // Add to sprite library
+                const library = document.querySelector('.sprite-grid');
+                const newSprite = document.createElement('div');
+                newSprite.className = 'sprite-preview';
+                newSprite.style.backgroundImage = `url('${spriteUrl}')`;
+                newSprite.onclick = () => setSpriteFromLibrary(newSprite);
+                library.appendChild(newSprite);
+                
+                document.getElementById('custom-sprite').value = '';
+                alert('SPRITE ADDED TO LIBRARY!');
+            }
+        };
+        
+        window.setSpriteFromLibrary = function(element) {
+            const spriteUrl = element.style.backgroundImage.replace('url("', '').replace('")', '');
+            alert(`SPRITE URL: ${spriteUrl}\n\nCopy this URL and use it in the appropriate sprite field.`);
+        };
+        
+        window.addMenuItem = function() {
+            const input = document.getElementById('new-menu-item');
+            const text = input.value.trim();
+            if (text) {
+                gameConfig.menuItems.push(text);
+                updateMenu();
+                input.value = '';
+            }
+        };
+        
+        window.editMenuItem = function(index) {
+            const newText = prompt('EDIT MENU ITEM:', gameConfig.menuItems[index]);
+            if (newText !== null) {
+                gameConfig.menuItems[index] = newText;
+                updateMenu();
+            }
+        };
+        
+        window.removeMenuItem = function(index) {
+            if (confirm('REMOVE THIS MENU ITEM?')) {
+                gameConfig.menuItems.splice(index, 1);
+                updateMenu();
+            }
+        };
+        
+        window.addGameMode = function() {
+            const input = document.getElementById('new-game-mode');
+            const text = input.value.trim();
+            if (text) {
+                gameConfig.gameModes.push(text);
+                alert('GAME MODE ADDED!');
+                input.value = '';
+            }
+        };
+        
+        // Project Management
+        window.saveProject = function() {
+            const projectName = document.getElementById('project-name').value || 'My PvZ Game';
+            const projectData = {
+                name: projectName,
+                config: gameConfig,
+                timestamp: new Date().toISOString()
+            };
+            
+            localStorage.setItem('pvzMakerProject', JSON.stringify(projectData));
+            alert('PROJECT SAVED SUCCESSFULLY!');
+        };
+        
+        window.loadProject = function() {
+            const saved = localStorage.getItem('pvzMakerProject');
+            if (saved) {
+                const projectData = JSON.parse(saved);
+                Object.assign(gameConfig, projectData.config);
+                document.getElementById('project-name').value = projectData.name;
+                initGame();
+                alert('PROJECT LOADED SUCCESSFULLY!');
+            } else {
+                alert('NO SAVED PROJECT FOUND!');
+            }
+        };
+        
+        window.resetProject = function() {
+            if (confirm('RESET ENTIRE PROJECT TO DEFAULTS?')) {
+                Object.assign(gameConfig, {
+                    title: "PLANTS VS ZOMBIES",
+                    subtitle: "ONLINE EDITION",
+                    menuItems: ["SINGLEPLAYER", "MULTIPLAYER", "SETTINGS", "LOGIN", "CREDITS", "LEAVE GAME"],
+                    gameModes: ["ADVENTURE", "SURVIVAL", "PUZZLE", "MINI-GAMES", "ZOMBOSS", "PRACTICE"],
+                    multiplayerModes: ["CO-OP MODE", "VS MODE", "TEAM BATTLE", "TOURNAMENT", "RANKED", "CUSTOM GAME"],
+                    visualElements: {
+                        sunFrequency: 3000
+                    },
+                    styles: {
+                        fontFamily: "'Astounder Round BB', sans-serif",
+                        bgImage: "url('https://plantsvszombies.wiki.gg/images/World_Map_Background.png?ee1749')",
+                        titleImage: "url('https://static.wikia.nocookie.net/plantsvszombies/images/f/f9/Plants_vs._Zombies_Online.png/revision/latest?cb=20140719204000')",
+                        titleWidth: 800,
+                        titleHeight: 300,
+                        menuFontSize: 38,
+                        titleFontSize: 72
+                    },
+                    layout: {
+                        elements: []
+                    }
+                });
+                document.getElementById('project-name').value = "My PvZ Game";
+                initGame();
+                alert('PROJECT RESET TO DEFAULTS!');
+            }
+        };
+        
+        window.exportProject = function() {
+            const projectData = {
+                name: document.getElementById('project-name').value,
+                config: gameConfig,
+                timestamp: new Date().toISOString()
+            };
+            document.getElementById('project-json').value = JSON.stringify(projectData, null, 2);
+            alert('PROJECT EXPORTED TO JSON!');
+        };
+        
+        window.importProject = function() {
+            const json = document.getElementById('project-json').value;
+            try {
+                const projectData = JSON.parse(json);
+                Object.assign(gameConfig, projectData.config);
+                document.getElementById('project-name').value = projectData.name;
+                initGame();
+                alert('PROJECT IMPORTED SUCCESSFULLY!');
+            } catch (e) {
+                alert('INVALID PROJECT JSON!');
+            }
+        };
+        
+        // Event Listeners for Real-time Updates
+        document.getElementById('game-font-family').addEventListener('change', (e) => {
+            gameConfig.styles.fontFamily = e.target.value;
+            applyStyles();
+        });
+        
+        document.getElementById('menu-font-size').addEventListener('change', (e) => {
+            gameConfig.styles.menuFontSize = parseInt(e.target.value);
+            applyStyles();
+        });
+        
+        document.getElementById('title-font-size').addEventListener('change', (e) => {
+            gameConfig.styles.titleFontSize = parseInt(e.target.value);
+            applyStyles();
+        });
+        
+        document.getElementById('title-width').addEventListener('change', (e) => {
+            gameConfig.styles.titleWidth = parseInt(e.target.value);
+            applyStyles();
+        });
+        
+        document.getElementById('title-height').addEventListener('change', (e) => {
+            gameConfig.styles.titleHeight = parseInt(e.target.value);
+            applyStyles();
+        });
+        
+        document.getElementById('sun-frequency').addEventListener('change', (e) => {
+            gameConfig.visualElements.sunFrequency = parseInt(e.target.value);
+            startSunSpawner();
+        });
+        
+        // Initialize the game
+        initGame();
+        
+        // Scale game for different screen sizes while maintaining 1920x1080 aspect
+        function scaleGame() {
+            const container = document.getElementById('game-container');
+            const scaleX = window.innerWidth / 1920;
+            const scaleY = window.innerHeight / 1080;
+            const scale = Math.min(scaleX, scaleY) * 0.95;
+            
+            document.body.style.transform = `scale(${scale})`;
+            document.body.style.transformOrigin = 'center center';
+        }
+        
+        window.addEventListener('resize', scaleGame);
+        scaleGame();
+    </script>
+</body>
+</html>
